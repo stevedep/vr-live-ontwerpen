@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Foto naar de Studio</title>
+<style>
+  body { margin: 0; padding: 20px; background: #070b18; color: #e8eef7; font: 18px/1.4 system-ui, sans-serif; text-align: center; }
+  label, button { display: block; width: 100%; box-sizing: border-box; padding: 20px; margin: 14px 0; border-radius: 16px; border: 1px solid #5b8cff; background: #1d4ed8; color: #fff; font: 700 20px system-ui, sans-serif; }
+  label.alt { background: transparent; } button:disabled { opacity: .4; }
+  input[type=file] { display: none; }
+  input[type=text], input[type=password] { width: 100%; box-sizing: border-box; font: inherit; padding: 14px; border-radius: 12px; border: 1px solid #5b8cff; background: #0b1128; color: #fff; }
+  img { max-width: 100%; max-height: 45vh; border-radius: 12px; }
+</style>
+</head>
+<body>
+<h2>Foto naar de Studio</h2>
+<form id="codeblok" hidden>
+  <p>Eenmalig de toegangscode (6 cijfers).</p>
+  <input id="code" type="text" inputmode="numeric" autocomplete="off" maxlength="6"><button>Verder</button>
+</form>
+<div id="hoofd">
+  <label>📷 Maak een foto<input id="camera" type="file" accept="image/*" capture="environment"></label>
+  <label class="alt">Kies uit je foto's<input id="kies" type="file" accept="image/*"></label>
+  <img id="beeld" hidden alt="">
+  <input id="tekst" type="text" placeholder="Wat wil je ermee? (mag leeg)">
+  <button id="stuur" disabled>Stuur naar VR en Claude</button>
+</div>
+<p id="status"></p>
+<script>
+const $ = id => document.getElementById(id), meld = s => { $('status').textContent = s; };
+let foto = null;
+const vraagCode = () => { $('codeblok').hidden = false; $('hoofd').hidden = true; };
+fetch('api/versie', { cache: 'no-store' }).then(r => { if (r.status === 401) vraagCode(); });
+$('codeblok').onsubmit = async e => {
+  e.preventDefault();
+  const r = await fetch('api/code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: $('code').value }) });
+  if (r.ok) { $('codeblok').hidden = true; $('hoofd').hidden = false; meld(''); } else meld((await r.json()).fout);
+};
+async function neem(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  try { await img.decode(); } catch (x) { return meld('Dit bestand kan ik niet openen'); }
+  const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  foto = { data: c.toDataURL('image/jpeg', 0.85), b: c.width, h: c.height };
+  $('beeld').src = foto.data; $('beeld').hidden = false; $('stuur').disabled = false; meld(''); e.target.value = '';
+}
+$('camera').onchange = $('kies').onchange = neem;
+$('stuur').onclick = async () => {
+  $('stuur').disabled = true; meld('Versturen…');
+  try {
+    const r = await fetch('api/foto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ foto: foto.data, b: foto.b, h: foto.h, tekst: $('tekst').value }) });
+    if (r.status === 401) return vraagCode();
+    const j = await r.json(); if (!r.ok) throw new Error(j.fout);
+    meld('Verstuurd: ' + j.tag + ' staat in de Studio'); $('tekst').value = '';
+  } catch (x) { meld('Lukte niet: ' + x.message); $('stuur').disabled = false; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# gegevens, toegangscode, certificaat en alles wat je inspreekt of fotografeert: nooit in git
+data/
+.env
+.venv/
+__pycache__/
+shots/
+*.log
+web/claude-beeld.png
+web/ontwerp-nu.json

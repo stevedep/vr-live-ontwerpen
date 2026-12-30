@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Live ontwerpen in VR</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070b18; color: #e8eef7; font: 16px/1.45 system-ui, "Segoe UI", sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #start { position: fixed; inset: 0; margin: auto; width: min(460px, calc(100% - 40px)); height: max-content; max-height: calc(100% - 24px); overflow: auto; padding: 22px 24px; background: rgba(11,17,40,.95); border: 1px solid #4f74c0; border-radius: 20px; }
+  h1 { margin: 0 0 4px; font-size: 28px; } p, li { font-size: 14px; color: #b7c4de; margin: 6px 0; } ul { padding-left: 18px; }
+  button { font: inherit; font-weight: 700; padding: 14px 20px; border-radius: 12px; border: 1px solid #5b8cff; background: #1d4ed8; color: #fff; margin: 8px 8px 0 0; cursor: pointer; }
+  button.alt { background: transparent; } button:disabled { opacity: .45; }
+  input { font: inherit; font-size: 24px; letter-spacing: .3em; width: 8em; padding: 10px 12px; border-radius: 12px; border: 1px solid #5b8cff; background: #0b1128; color: #fff; }
+  #terug { position: fixed; top: 10px; right: 10px; padding: 8px 12px; display: none; }
+  .fout { color: #fca5a5; }
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>Live ontwerpen in VR</h1>
+  <form id="codeblok" hidden>
+    <p>Eenmalig de toegangscode (6 cijfers). Die staat op de server in het bestand <b>data/.code</b>.</p>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="6"> <button>Verder</button>
+    <p id="codefout" class="fout"></p>
+  </form>
+  <div id="hoofd" hidden>
+    <ul>
+      <li><b>Trekker</b> (of knijpen met je hand): kiezen.</li>
+      <li><b>Rechtertrekker vasthouden</b> in het niets (of <b>A</b>): praten met Claude. Op de pc: toets <b>P</b>.</li>
+      <li><b>Joystick links/rechts</b>: naar de volgende wereld. Of gebruik de knoppenbalk voor je buik.</li>
+      <li><b>B</b> of <b>Y</b>: terug naar het plein.</li>
+    </ul>
+    <button id="vr" disabled>Start in VR</button><button id="ar" disabled>Start in je kamer</button>
+    <button id="pc" class="alt">Kijk op het scherm</button>
+    <p><a href="foto.html" style="color:#93c5fd">Op je telefoon: foto naar de Studio sturen</a></p>
+  </div>
+  <p id="status">Verbinden…</p>
+</div>
+<button id="terug" class="alt">☰</button>
+<script>window.FOUTEN = []; addEventListener('error', e => window.FOUTEN.push(e.message + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')'));</script>
+<script src="lib/three.iife.min.js"></script>
+<script src="js/klank.js?v=1"></script>
+<script src="js/motor.js?v=1"></script>
+<script src="js/geluid.js?v=1"></script>
+<script src="js/plein.js?v=1"></script>
+<script src="js/studio.js?v=1"></script>
+<script src="js/hut.js?v=1"></script>
+<script src="js/schets.js?v=1"></script>
+<script src="js/praat.js?v=1"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), M = window.M;
+  M.renderer.localClippingEnabled = true;
+  let begonnen = false;
+  const status = s => { $('status').textContent = s + (window.FOUTEN.length ? '  ·  ' + window.FOUTEN.join(' | ') : ''); };
+  window.PAGINA = {
+    code() { $('start').style.display = ''; $('codeblok').hidden = false; $('hoofd').hidden = true; status(''); },
+    data(d) {
+      $('codeblok').hidden = true; $('hoofd').hidden = false;
+      status(d ? 'Verbonden.' : 'Geen verbinding met de server.');
+    }
+  };
+  $('codeblok').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await fetch('api/code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: $('code').value }) });
+    if (r.ok) M.haal(); else $('codefout').textContent = (await r.json()).fout;
+  });
+  async function begin() {
+    if (begonnen) return; begonnen = true;
+    M.begin(location.hash.slice(1));
+  }
+  const sluit = () => { $('start').style.display = 'none'; $('terug').style.display = 'block'; };
+  $('terug').onclick = () => { $('start').style.display = ''; $('terug').style.display = 'none'; };
+  $('pc').onclick = () => { M.start(); sluit(); };
+  $('vr').onclick = () => M.startVR(status);
+  $('ar').onclick = () => M.startVR(status, 'immersive-ar');
+  if (navigator.xr) {
+    navigator.xr.isSessionSupported('immersive-vr').then(ok => { $('vr').disabled = !ok; });
+    navigator.xr.isSessionSupported('immersive-ar').then(ok => { $('ar').disabled = !ok; });
+  }
+  begin();
+})();
+</script>
+</body>
+</html>

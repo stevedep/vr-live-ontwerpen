@@ -1,6 +1,6 @@
 # Live ontwerpen in VR met Claude
 
-*English: a small WebXR world for the Quest (or any WebXR headset) in which you talk to a Claude Code session on your own pc. Claude changes the 3D models, the room, and the code of the VR world itself while you are standing in it. Docs and UI are in Dutch.*
+**Talk to Claude while you stand inside your own 3D design.** A WebXR world for the Meta Quest (or any WebXR headset), connected to a Claude Code session on your own pc. [English summary below](#english).
 
 Je staat met een VR-bril in je ontwerp, zegt wat er anders moet, en Claude past het aan terwijl je kijkt. Niet alleen het 3D-model: ook de VR-omgeving zelf. Vraag om een knop, een meetlint of een ander handmenu, en het staat er zonder dat je de bril afzet.
 
@@ -99,6 +99,22 @@ VR=1 EVAL="$(cat test/studio.js)" node --experimental-websocket test/shot.mjs nu
 ```
 
 De plaatjes komen in `shots/`. De test gebruikt Edge; met `BROWSER=<pad>` kies je een andere Chromium-browser.
+
+## English
+
+Live 3D design in VR with [Claude Code](https://claude.com/claude-code). You put on a headset, open a web page served by your own pc, hold the trigger and say what should change. Claude edits the 3D model, the room, or the code of the VR world itself, and the change appears while you are still standing in it.
+
+- **No app, no build step:** plain WebXR with three.js, and a small Python server (aiohttp) with a self-signed certificate.
+- **No separate API key:** your wishes go to the Claude Code session that is open on your pc.
+- **Speech to text runs locally** with faster-whisper. Set `VR_TAAL=en` for English.
+- **Bring your own design:** convert STL files with `python tools/stl.py my-case case.stl lid.stl --z-omhoog`. A Raspberry Pi enclosure is included as an example.
+- **Start:** `pip install -r requirements.txt`, then `python server.py`, open the address it prints in the headset browser and enter the code from `data/.code`. Then open Claude Code in this folder and ask it to start the listener (see [CLAUDE.md](CLAUDE.md)).
+
+Built and used with a Quest 2. The interface and the code comments are in Dutch. Use it on your own network only: anyone with the code can give instructions to your Claude session.
+
+## Licentie
+
+[MIT](LICENSE): je mag dit gebruiken, aanpassen en verspreiden, ook commercieel, zolang de licentietekst erbij blijft.
 
 ## Van anderen
 

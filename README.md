@@ -2,6 +2,8 @@
 
 **Talk to Claude while you stand inside your own 3D design.** A WebXR world for the Meta Quest (or any WebXR headset), connected to a Claude Code session on your own pc. [English summary below](#english).
 
+**▶ [Bekijk de video: Claude bouwt nu in 3D. Ik ga erin staan.](https://www.youtube.com/watch?v=3maehpK6B8g)** (8 minuten, Nederlands gesproken / Dutch, with Dutch subtitles)
+
 Je staat met een VR-bril in je ontwerp, zegt wat er anders moet, en Claude past het aan terwijl je kijkt. Niet alleen het 3D-model: ook de VR-omgeving zelf. Vraag om een knop, een meetlint of een ander handmenu, en het staat er zonder dat je de bril afzet.
 
 ![De Pi-behuizing op de werktafel, met het handmenu](docs/ontwerpen.png)
